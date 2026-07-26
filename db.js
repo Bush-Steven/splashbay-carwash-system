@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS business (
   tagline TEXT DEFAULT 'Wash Bay Control',
   phone TEXT DEFAULT '',
   currency TEXT NOT NULL DEFAULT 'KSh',
-  logo TEXT
+  logo TEXT,
+  staff_commission_rate REAL NOT NULL DEFAULT 0.30
 );
 
 CREATE TABLE IF NOT EXISTS print_settings (
@@ -86,6 +87,9 @@ CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date);
 const businessColumns = db.prepare(`PRAGMA table_info(business)`).all().map(c => c.name);
 if (!businessColumns.includes('logo')) {
   db.exec(`ALTER TABLE business ADD COLUMN logo TEXT`);
+}
+if (!businessColumns.includes('staff_commission_rate')) {
+  db.exec(`ALTER TABLE business ADD COLUMN staff_commission_rate REAL NOT NULL DEFAULT 0.30`);
 }
 // One-time rename: if an existing install still has the old default name
 // (meaning the owner never customized it), update it to the new default.

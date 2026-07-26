@@ -6,7 +6,7 @@ A complete carwash management system with a real **Node/Express backend** backed
 - **Dashboard** — today's revenue, cars in bay, cars washed today, staff on duty, 7-day revenue chart, service mix chart, live bay board, first-run onboarding
 - **New Registration** — check a car in, select every service the customer wants (multi-select with a running total), and auto-generate a printable itemized invoice
 - **Active Bay** — see all vehicles in progress, cancel a mistaken check-in, or check out with a payment method to generate a receipt
-- **Staff** — add/remove attendants, track Today / This Week / This Month / All-Time revenue and sales per person, with a detailed drill-down view and chart
+- **Staff** — add/remove attendants, track Today / This Week / This Month / All-Time revenue, sales, and **commission earned** per person (configurable rate, defaults to 30%), with a detailed drill-down view and chart
 - **Invoices & Receipts** — full searchable history, reprintable any time, with delete for correcting mistakes
 - **Revenue Reports** — all-time revenue, total expenses, net profit, average ticket size, unpaid balance, 30-day trend, top staff by revenue
 - **Expenses** — log business costs by category (supplies, utilities, wages, rent, etc.), with Today/Week/Month/All-Time totals, a category breakdown chart, and full history (admin only)
