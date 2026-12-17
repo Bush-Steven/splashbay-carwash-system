@@ -110,7 +110,7 @@ function getFullState() {
     services,
     jobs,
     expenses,
-    business: { name: business.name, tagline: business.tagline, phone: business.phone, currency: business.currency, logo: business.logo || null, staffCommissionRate: business.staff_commission_rate },
+    business: { name: business.name, tagline: business.tagline, phone: business.phone, currency: business.currency, logo: business.logo || null, paybill: business.paybill || '', accountNumber: business.account_number || '', staffCommissionRate: business.staff_commission_rate },
     printSettings: { paperWidth: printSettings.paper_width },
   };
 }
@@ -292,21 +292,23 @@ app.delete('/api/expenses/:id', (req, res) => {
 
 /* ============ BUSINESS & PRINT SETTINGS ============ */
 app.put('/api/business', requireAdmin, (req, res) => {
-  const { name, tagline, phone, currency, staffCommissionRate } = req.body || {};
+  const { name, tagline, phone, currency, staffCommissionRate, paybill, accountNumber } = req.body || {};
   let rate = db.prepare('SELECT staff_commission_rate FROM business WHERE id = 1').get().staff_commission_rate;
   if (staffCommissionRate !== undefined && staffCommissionRate !== null && staffCommissionRate !== '') {
     const parsed = Number(staffCommissionRate);
     if (!isNaN(parsed) && parsed >= 0 && parsed <= 1) rate = parsed;
   }
-  db.prepare('UPDATE business SET name = ?, tagline = ?, phone = ?, currency = ?, staff_commission_rate = ? WHERE id = 1').run(
+  db.prepare('UPDATE business SET name = ?, tagline = ?, phone = ?, currency = ?, paybill = ?, account_number = ?, staff_commission_rate = ? WHERE id = 1').run(
     (name || 'OshaRide').trim(),
     tagline || '',
     phone || '',
     (currency || 'KSh').trim(),
+    String(paybill || '').trim(),
+    String(accountNumber || '').trim(),
     rate
   );
   const row = db.prepare('SELECT * FROM business WHERE id = 1').get();
-  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: row.logo || null, staffCommissionRate: row.staff_commission_rate });
+  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: row.logo || null, paybill: row.paybill || '', accountNumber: row.account_number || '', staffCommissionRate: row.staff_commission_rate });
 });
 app.put('/api/business/logo', requireAdmin, (req, res) => {
   const { logo } = req.body || {};
@@ -318,12 +320,12 @@ app.put('/api/business/logo', requireAdmin, (req, res) => {
   }
   db.prepare('UPDATE business SET logo = ? WHERE id = 1').run(logo);
   const row = db.prepare('SELECT * FROM business WHERE id = 1').get();
-  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: row.logo || null, staffCommissionRate: row.staff_commission_rate });
+  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: row.logo || null, paybill: row.paybill || '', accountNumber: row.account_number || '', staffCommissionRate: row.staff_commission_rate });
 });
 app.delete('/api/business/logo', requireAdmin, (req, res) => {
   db.prepare('UPDATE business SET logo = NULL WHERE id = 1').run();
   const row = db.prepare('SELECT * FROM business WHERE id = 1').get();
-  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: null, staffCommissionRate: row.staff_commission_rate });
+  res.json({ name: row.name, tagline: row.tagline, phone: row.phone, currency: row.currency, logo: null, paybill: row.paybill || '', accountNumber: row.account_number || '', staffCommissionRate: row.staff_commission_rate });
 });
 
 app.put('/api/print-settings', requireAdmin, (req, res) => {
@@ -393,11 +395,13 @@ app.post('/api/import', requireAdmin, (req, res) => {
     });
 
     const biz = payload.business || {};
-    db.prepare('UPDATE business SET name = ?, tagline = ?, phone = ?, currency = ?, logo = ?, staff_commission_rate = ? WHERE id = 1').run(
+    db.prepare('UPDATE business SET name = ?, tagline = ?, phone = ?, currency = ?, paybill = ?, account_number = ?, logo = ?, staff_commission_rate = ? WHERE id = 1').run(
       biz.name || 'OshaRide',
       biz.tagline || '',
       biz.phone || '',
       biz.currency || 'KSh',
+      String(biz.paybill || ''),
+      String(biz.accountNumber || ''),
       biz.logo || null,
       (typeof biz.staffCommissionRate === 'number' && biz.staffCommissionRate >= 0 && biz.staffCommissionRate <= 1) ? biz.staffCommissionRate : 0.30
     );

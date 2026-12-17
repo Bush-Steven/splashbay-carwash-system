@@ -18,6 +18,8 @@ CREATE TABLE IF NOT EXISTS business (
   phone TEXT DEFAULT '',
   currency TEXT NOT NULL DEFAULT 'KSh',
   logo TEXT,
+  paybill TEXT NOT NULL DEFAULT '',
+  account_number TEXT NOT NULL DEFAULT '',
   staff_commission_rate REAL NOT NULL DEFAULT 0.30
 );
 
@@ -87,6 +89,11 @@ CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date);
 const businessColumns = db.prepare(`PRAGMA table_info(business)`).all().map(c => c.name);
 if (!businessColumns.includes('logo')) {
   db.exec(`ALTER TABLE business ADD COLUMN logo TEXT`);
+}
+if (!businessColumns.includes('paybill')) {
+  db.exec(`ALTER TABLE business ADD COLUMN paybill TEXT NOT NULL DEFAULT ''`);
+  db.exec(`ALTER TABLE business ADD COLUMN account_number TEXT NOT NULL DEFAULT ''`);
+  db.exec(`UPDATE business SET paybill = '522533', account_number = '7818630' WHERE id = 1`);
 }
 if (!businessColumns.includes('staff_commission_rate')) {
   db.exec(`ALTER TABLE business ADD COLUMN staff_commission_rate REAL NOT NULL DEFAULT 0.30`);

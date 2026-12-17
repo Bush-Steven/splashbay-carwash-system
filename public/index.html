@@ -740,6 +740,14 @@ tr.row-total td{font-weight:700;border-top:2px solid var(--line);}
             <label>Currency Symbol</label>
             <input id="setBizCurrency" placeholder="e.g. KSh">
           </div>
+          <div class="field">
+            <label>M-Pesa Paybill No.</label>
+            <input id="setBizPaybill" placeholder="e.g. 522533">
+          </div>
+          <div class="field">
+            <label>Account Number</label>
+            <input id="setBizAccount" placeholder="e.g. 7818630">
+          </div>
         </div>
         <div class="modal-actions" style="justify-content:flex-start;margin-top:18px;">
           <button class="btn btn-primary" onclick="saveBusinessSettings()">Save Business Details</button>
@@ -1053,7 +1061,7 @@ const DEFAULT_SERVICES = [
   {name:"Interior Deep Clean", price:900},
   {name:"SUV / Van Full Wash", price:900},
 ];
-const DEFAULT_BUSINESS = { name:"OshaRide", tagline:"Wash Bay Control", phone:"", currency:"KSh", staffCommissionRate:0.30 };
+const DEFAULT_BUSINESS = { name:"OshaRide", tagline:"Wash Bay Control", phone:"", currency:"KSh", paybill:"", accountNumber:"", staffCommissionRate:0.30 };
 const DEFAULT_PRINT_SETTINGS = { paperWidth: "80mm" }; // "58mm" | "80mm" | "A4"
 
 function freshState(){
@@ -1475,6 +1483,9 @@ function openInvoice(jobId){
     <div class="ticket-row"><span class="k">Attendant</span><span class="v">${staffName(j.staffId)}</span></div>
     <div class="ticket-notch"></div>
     ${svcRows}
+    <div class="ticket-notch"></div>
+    ${state.business.paybill ? `<div class="ticket-row"><span class="k">Paybill No.</span><span class="v">${state.business.paybill}</span></div>` : ""}
+    ${state.business.accountNumber ? `<div class="ticket-row"><span class="k">Account No.</span><span class="v">${state.business.accountNumber}</span></div>` : ""}
   `;
   document.getElementById("invTotal").textContent = money(j.service.price);
   document.getElementById("invoiceBackdrop").classList.add("show");
@@ -1511,6 +1522,8 @@ function openReceipt(jobId){
     <div class="ticket-row"><span class="k">Time In</span><span class="v">${fmtTime(j.timeIn)}</span></div>
     <div class="ticket-row"><span class="k">Time Out</span><span class="v">${fmtTime(j.timeOut)}</span></div>
     <div class="ticket-row"><span class="k">Payment Method</span><span class="v">${j.method}</span></div>
+    ${state.business.paybill ? `<div class="ticket-row"><span class="k">Paybill No.</span><span class="v">${state.business.paybill}</span></div>` : ""}
+    ${state.business.accountNumber ? `<div class="ticket-row"><span class="k">Account No.</span><span class="v">${state.business.accountNumber}</span></div>` : ""}
   `;
   document.getElementById("rcTotal").textContent = money(j.service.price);
   document.getElementById("receiptBackdrop").classList.add("show");
@@ -2206,6 +2219,8 @@ function renderSettings(){
   document.getElementById("setBizTagline").value = state.business.tagline || "";
   document.getElementById("setBizPhone").value = state.business.phone || "";
   document.getElementById("setBizCurrency").value = state.business.currency || "KSh";
+  document.getElementById("setBizPaybill").value = state.business.paybill || "";
+  document.getElementById("setBizAccount").value = state.business.accountNumber || "";
   document.getElementById("setCommissionRate").value = Math.round(((state.business.staffCommissionRate ?? 0.30)) * 100);
   document.getElementById("setPaperWidth").value = (state.printSettings && state.printSettings.paperWidth) || "80mm";
   document.getElementById("storageModeSub").textContent = "saved on the server · shared across all devices";
@@ -2315,6 +2330,8 @@ async function saveBusinessSettings(){
       tagline: document.getElementById("setBizTagline").value.trim(),
       phone: document.getElementById("setBizPhone").value.trim(),
       currency: document.getElementById("setBizCurrency").value.trim() || "KSh",
+      paybill: document.getElementById("setBizPaybill").value.trim(),
+      accountNumber: document.getElementById("setBizAccount").value.trim(),
     });
     state.business = business;
     lastSyncTime = Date.now();
